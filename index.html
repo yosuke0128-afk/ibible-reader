@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f5ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="iBible">
+  <meta name="description" content="旧約・新約聖書の本文を、この端末内で検索できます。">
+  <title>iBible</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+  <script src="search.js" defer></script>
+  <script src="markings.js" defer></script>
+  <script src="selection.js" defer></script>
+  <script src="scenes.js" defer></script>
+  <script src="explore.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="app-header">
+    <a class="brand" href="#"><img src="icons/icon-192.png" width="44" height="44" alt=""><h1>iBible</h1></a>
+    <p>聖書検索</p>
+  </header>
+  <div class="offline-bar"><p id="offline-status" role="status" aria-live="polite">オフライン利用を準備しています…</p><button id="retry-offline" type="button" class="secondary small" hidden>再試行</button></div>
+  <div id="update-notice" class="notice" hidden><span>新しい版を利用できます。</span><button id="update-app" type="button" class="small">更新する</button></div>
+  <section class="search-panel" aria-label="聖書を検索">
+    <form id="search-form" role="search"><label for="keyword">キーワード</label><div class="search-controls"><input id="keyword" type="search" placeholder="例：キリスト 真理" enterkeyhint="search" autocomplete="off" maxlength="500"><button id="search-button" type="submit" disabled>検索</button></div></form>
+    <p class="hint">スペース区切りで全ての語を含む節を検索</p>
+  </section>
+  <p id="app-status" class="hint" role="status" aria-live="polite">聖書本文を読み込んでいます…</p>
+  <button id="retry-data" type="button" class="secondary" hidden>本文を読み込み直す</button>
+  <section id="search-view" aria-labelledby="search-heading" hidden>
+    <div class="section-header"><h2 id="search-heading">検索結果</h2><a href="#" class="text-link">目次へ</a></div>
+    <div class="result-summary"><p id="result-count" class="hint" role="status" aria-live="polite"></p><button id="copy-all-results" type="button" class="secondary compact" aria-label="検索結果を出典と本文つきで全件コピー" title="未表示の検索結果も含めて全件コピー" disabled>全件コピー</button></div>
+    <ol id="search-results" class="results"></ol><button id="more-results" type="button" class="secondary wide" hidden>続きを表示</button>
+  </section>
+  <section id="reader-view" aria-labelledby="reader-heading" hidden>
+    <nav class="reader-top" aria-label="本文の移動"><button id="reader-back" type="button" class="secondary small">戻る</button><a href="#" class="text-link">目次へ</a></nav>
+    <h2 id="reader-heading" tabindex="-1"></h2><div id="chapter-verses"></div>
+    <nav class="chapter-nav" aria-label="前後の章"><a id="previous-chapter" class="secondary button-link">前の章</a><a id="next-chapter" class="secondary button-link">次の章</a></nav>
+  </section>
+  <section id="browse-view" aria-labelledby="browse-heading">
+    <h2 id="browse-heading">聖書の目次</h2>
+    <div class="browse-controls"><label for="book-select">巻名<select id="book-select" disabled></select></label><label for="chapter-select">章・篇<select id="chapter-select" disabled></select></label><button id="open-chapter" type="button" disabled>本文を開く</button></div>
+    <p class="hint">旧約39巻・新約27巻、全1,189章の本文を収録しています。</p>
+    <details class="install-help"><summary>iPhoneのホーム画面に追加する</summary><p>Safariの「共有」から「ホーム画面に追加」を選びます。「オフラインで検索できます」と表示されてから使い始めてください。</p><p>端末の保存データが削除された場合は、インターネットに接続して再度開いてください。</p></details>
+  </section>
+  <footer><p>口語訳聖書｜日本聖書協会（新約1954年・旧約1955年改訳）</p></footer>
+</main>
+<div id="mark-tools" class="mark-tools" role="toolbar" aria-label="選択した本文のマーカー" hidden>
+  <div class="mark-actions"><button id="apply-marker" type="button" class="secondary icon-button" aria-label="選択範囲にマーカーを付ける" title="選択範囲にマーカーを付ける"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-9 9-7-7zM5 12l-2 7 7-2M3 22h18"/></svg></button><button id="marker-palette-toggle" type="button" class="secondary icon-button" aria-label="マーカーの色を選ぶ" aria-expanded="false" aria-controls="mark-palette"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h2a2 2 0 0 0 1-4c-1-1 0-2 2-2h1a4 4 0 0 0 4-4c0-5-5-8-10-8z"/><circle cx="7" cy="10" r="1"/><circle cx="10" cy="6" r="1"/><circle cx="15" cy="7" r="1"/></svg><span id="marker-color-indicator" aria-hidden="true"></span></button><button id="erase-marker" type="button" class="secondary icon-button" aria-label="選択範囲のマーカーを解除" title="選択範囲のマーカーを解除"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 3 7 7-11 11H6l-4-4zM8 11l7 7M10 21h12"/></svg></button><button id="close-marker-tools" type="button" class="secondary icon-button" aria-label="マーカー操作を閉じる">×</button></div>
+  <div id="mark-palette" class="mark-palette" role="group" aria-label="マーカーの色" hidden></div>
+</div><p id="mark-message" role="status" aria-live="polite" hidden></p>
+</body>
+</html>
